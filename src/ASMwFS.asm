@@ -3593,10 +3593,11 @@ EndOfFctSwallow:
 .org 0x805E802
 	bhi ContinueYoshiChecks
 	ldr r1,=3002340h
-	ldr r3,=1C61h
+	ldr r4,=1C61h
+	add r0,r1,r4
 
 .org 0x805E810
-	ldr r4,=1C6Dh
+	add r4,0Ch
 
 .org 0x805E82E
 	ldr r1,=3002340h
@@ -3649,6 +3650,11 @@ YoshiNotPunched:
 	and r0,r1
 	cmp r0,0h
 	beq YoshiSkipDuckingFlag
+	ldr r1,=1C64h
+	add r0,r3,r1
+	ldrb r0,[r0]
+	cmp r0,0h
+	bne YoshiSetDuckingFlag1
 	bl FreeSpaceSYF
 	cmp r0,0h
 	bne YoshiSkipDuckingFlag
@@ -3662,16 +3668,16 @@ YoshiSetDuckingFlag2:
 	add r0,1h
 	strb r0,[r1]
 YoshiSkipDuckingFlag:
-	mov r1,r12
-	ldrb r0,[r1,1Bh]
+	mov r4,r12
+	ldrb r0,[r4,1Bh]
 	cmp r0,1h
 	beq ContinueYoshiChecks
-	ldrb r0,[r1,1Fh]
+	ldrb r0,[r4,1Fh]
 	cmp r0,0h
 	bne ContinueYoshiChecks
 	mov r2,4h
 ContinueYoshiChecks:
-	ldrb r0,[r1,1Bh]
+	ldrb r0,[r4,1Bh]
 	cmp r0,1h
 	bne UpdateYoshiAnimation
 	ldr r3,=3002340h
@@ -3689,8 +3695,7 @@ ContinueYoshiChecks:
 	mov r1,8h
 	and r0,r1
 	lsl r0,r0,18h
-	lsr r0,r0,1Bh
-	mov r2,r0
+	lsr r2,r0,1Bh
 	add r2,8h
 UpdateYoshiAnimation:
 	mov r0,r12
@@ -3700,9 +3705,7 @@ UpdateYoshiAnimation:
 	pop r0
 	bx r0
 	.pool
-	.word 0x00000000
-	.word 0x00000000
-
+	
 .org 0x805ED2C	;Reset Yoshicolor when reseting Yoshi
 	strh r4,[r0]
 
@@ -4132,7 +4135,7 @@ DownOthers1:
 	b ReturnSlope
 
 .org 0x806CFA2
-	b ReturnSlope
+	b DownSlope2
 	
 .org 0x806D030
 	b ReturnSlope
